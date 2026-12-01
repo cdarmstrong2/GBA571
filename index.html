@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operator & Station Training Insights – Mockup</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#fff; --ink:#1c2733; --muted:#6b7a8c; --line:#e3e8ee;
+    --brand:#1f5fbf; --brand-d:#154688; --good:#2e9e6a; --warn:#e8a317; --bad:#d64545;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Segoe UI,system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  .banner{background:#fff7e0;border-bottom:1px solid #f0dca0;color:#7a5c00;text-align:center;font-size:13px;padding:6px 10px}
+  header{background:var(--brand-d);color:#fff;padding:18px 28px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  header h1{margin:0;font-size:20px;font-weight:600}
+  header .sub{font-size:13px;opacity:.8}
+  nav{background:#fff;border-bottom:1px solid var(--line);padding:0 20px;display:flex;gap:4px;overflow-x:auto;position:sticky;top:0;z-index:5}
+  nav button{background:none;border:0;padding:14px 16px;font-size:14px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+  nav button.active{color:var(--brand);border-color:var(--brand);font-weight:600}
+  main{max-width:1150px;margin:0 auto;padding:24px 20px 60px}
+  section.tab{display:none}
+  section.tab.active{display:block}
+  h2{font-size:18px;margin:0 0 4px}
+  p.lead{color:var(--muted);margin:0 0 18px;font-size:14px}
+  .grid{display:grid;gap:16px}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:16px}
+  .two{grid-template-columns:repeat(auto-fit,minmax(420px,1fr));margin-bottom:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+  .card h3{margin:0 0 2px;font-size:15px}
+  .card .hint{color:var(--muted);font-size:12.5px;margin-bottom:14px}
+  .kpi .label{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .kpi .val{font-size:30px;font-weight:700;margin:4px 0}
+  .kpi .delta{font-size:13px}
+  .up-bad{color:var(--bad)} .down-good{color:var(--good)} .flat{color:var(--muted)}
+  .bar-row{display:grid;grid-template-columns:120px 1fr 70px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+  .bar-track{background:#edf1f6;border-radius:5px;height:16px;position:relative}
+  .bar{height:100%;border-radius:5px}
+  .baseline{position:absolute;top:-3px;bottom:-3px;width:2px;background:#1c2733}
+  .legend{font-size:12px;color:var(--muted);margin-top:8px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line)}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right}
+  .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+  .pill.bad{background:#fde4e4;color:#a82525}.pill.warn{background:#fdf0d0;color:#8a6200}.pill.good{background:#dff3e8;color:#1d6d47}.pill.new{background:#e3edfb;color:#154688}
+  .heat td.cell{text-align:center;font-weight:600;color:#fff;border:2px solid #fff;border-radius:4px}
+  .action{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .action:last-child{border:0}
+  .action .n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  .action b{display:block}
+  .action span{color:var(--muted);font-size:13.5px}
+  .note{background:#eef4fd;border-left:4px solid var(--brand);padding:12px 14px;border-radius:4px;font-size:13.5px;margin:14px 0}
+  .opt{border:2px solid var(--line);border-radius:10px;padding:16px;background:#fff}
+  .opt.rec{border-color:var(--good);background:#f5fbf8}
+  .opt h4{margin:0 0 6px}
+  .opt ul{margin:6px 0 0 18px;padding:0;font-size:13.5px}
+  .tag{font-size:11px;background:var(--good);color:#fff;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle}
+  .archive-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .archive-row a{color:var(--brand);text-decoration:none;font-weight:600;cursor:pointer}
+  .trend{width:100%;height:160px}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  select{padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:13.5px}
+  button.primary{background:var(--brand);color:#fff;border:0;border-radius:6px;padding:8px 14px;font-size:13.5px;cursor:pointer}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+
+<div class="banner">⚠ Concept mockup for team discussion – all names and numbers below are <b>sample data</b>, not real CTMS data.</div>
+
+<header>
+  <div>
+    <h1>Operator &amp; Station Training Insights</h1>
+    <div class="sub">Weekly report · CTMS · Floor lead view</div>
+  </div>
+  <div class="controls" style="margin:0">
+    <select aria-label="Week"><option>Week of Nov 17 – Nov 23</option><option>Week of Nov 10 – Nov 16</option><option>Week of Nov 3 – Nov 9</option></select>
+    <select aria-label="Area"><option>All stations</option><option>Assembly</option><option>Test</option><option>Final inspect</option></select>
+    <button class="primary" onclick="window.print()">Print / PDF</button>
+  </div>
+</header>
+
+<nav id="nav">
+  <button class="active" data-tab="summary">Weekly Summary</button>
+  <button data-tab="operators">Operators</button>
+  <button data-tab="stations">Stations &amp; Worksteps</button>
+  <button data-tab="archive">Report Storage</button>
+  <button data-tab="how">How it works</button>
+</nav>
+
+<main>
+
+<!-- ===================== SUMMARY ===================== -->
+<section class="tab active" id="summary">
+  <h2>This week at a glance</h2>
+  <p class="lead">Generated automatically every Monday at 6:00 AM from last week's CTMS records (operator, station, wait time, pass/fail).</p>
+
+  <div class="grid kpis">
+    <div class="card kpi"><div class="label">Total runs</div><div class="val">4,812</div><div class="delta flat">▲ 2% vs last week</div></div>
+    <div class="card kpi"><div class="label">Overall fail / abort rate</div><div class="val">6.4%</div><div class="delta up-bad">▲ 0.8 pts vs last week</div></div>
+    <div class="card kpi"><div class="label">Avg. wait time</div><div class="val">11.2 min</div><div class="delta down-good">▼ 0.6 min vs last week</div></div>
+    <div class="card kpi"><div class="label">Operators flagged</div><div class="val">3</div><div class="delta flat">2 new · 1 veteran</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h3>Recommended training focus for Todd</h3>
+    <div class="hint">Ranked by how far each result is above the normal rate for that workstep.</div>
+    <div class="action"><div class="n">1</div><div><b>Marcus T. (new, 6 wks) – Connector seating @ ST-30</b><span>Fail rate 22% vs 7% normal. 11 of 14 failures happened on this single step. Suggest a 15-minute shadow with a veteran.</span></div></div>
+    <div class="action"><div class="n">2</div><div><b>Priya S. (new, 9 wks) – Leak test setup @ ST-40</b><span>Abort rate 17% vs 5% normal. Mostly aborts, not fails – may be a setup/sequence issue rather than skill.</span></div></div>
+    <div class="action"><div class="n">3</div><div><b>Station ST-50 – wait time spike (Tue &amp; Thu)</b><span>Avg wait 19 min vs 9 min normal, across all operators. Looks like a station/material issue, not a training issue.</span></div></div>
+  </div>
+
+  <div class="note"><b>Note:</b> Because the report doesn't include the “common fix” data, it tells Todd <i>who</i> and <i>which step</i> – then Todd (or a veteran) supplies the <i>how to fix it</i> in person. The report is the starting point for a coaching conversation, not a replacement for it.</div>
+
+  <div class="grid two">
+    <div class="card">
+      <h3>Fail / abort rate by station</h3>
+      <div class="hint">Black line = normal (4-week average). Red = meaningfully above normal.</div>
+      <div id="stationFail"></div>
+    </div>
+    <div class="card">
+      <h3>Average wait time by station</h3>
+      <div class="hint">Minutes. Black line = normal.</div>
+      <div id="stationWait"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== OPERATORS ===================== -->
+<section class="tab" id="operators">
+  <h2>Operator comparison</h2>
+  <p class="lead">Each operator's fail/abort rate compared against operators with similar tenure, so new hires aren't unfairly compared to veterans.</p>
+  <div class="card">
+    <table id="opTable">
+      <thead><tr><th>Operator</th><th>Tenure</th><th class="num">Runs</th><th class="num">Fail/abort</th><th class="num">Peer norm</th><th class="num">Avg wait</th><th>Status</th><th>Hardest step</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="note">Idea: the “Hardest step” column links straight to the Stations &amp; Worksteps tab so Todd can see everyone who struggles with the same step – a good candidate for a group refresher instead of one-on-one coaching.</div>
+</section>
+
+<!-- ===================== STATIONS ===================== -->
+<section class="tab" id="stations">
+  <h2>Where do newer operators struggle?</h2>
+  <p class="lead">Fail/abort rate by workstep, split by operator experience. Darker red = more trouble.</p>
+  <div class="card heat" style="margin-bottom:16px">
+    <table id="heat">
+      <thead><tr><th>Workstep</th><th>Station</th><th class="num">&lt; 3 months</th><th class="num">3–12 months</th><th class="num">1 yr +</th><th>Gap (new vs vet)</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="grid two">
+    <div class="card">
+      <h3>Wait-time trend – ST-50</h3>
+      <div class="hint">Last 8 weeks (avg minutes)</div>
+      <svg class="trend" viewBox="0 0 400 160" id="waitTrend"></svg>
+    </div>
+    <div class="card">
+      <h3>What a large gap means</h3>
+      <div class="hint">How to read this tab</div>
+      <p style="font-size:13.5px;margin:0 0 8px"><b>Big gap, new operators only</b> → training opportunity (e.g., Connector seating).</p>
+      <p style="font-size:13.5px;margin:0 0 8px"><b>High for everyone</b> → likely a process, tooling or material issue (e.g., Firmware load).</p>
+      <p style="font-size:13.5px;margin:0"><b>High wait, normal pass rate</b> → a flow/staffing problem, not a skill problem.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ARCHIVE ===================== -->
+<section class="tab" id="archive">
+  <h2>Report storage – our open question</h2>
+  <p class="lead">Reports would be stored on the CTMS website. The team is split on keeping them forever vs. offloading them on a schedule.</p>
+
+  <div class="grid two">
+    <div class="opt">
+      <h4>Option A – Keep everything long-term</h4>
+      <ul>
+        <li><b>+</b> Can show whether training efforts actually changed the most common failures</li>
+        <li><b>+</b> Supports year-over-year trends</li>
+        <li><b>−</b> Storage and clutter grow over time</li>
+        <li><b>−</b> Harder to find the current report</li>
+      </ul>
+    </div>
+    <div class="opt">
+      <h4>Option B – Offload monthly / quarterly</h4>
+      <ul>
+        <li><b>+</b> Simple, light, focused on the immediate problem</li>
+        <li><b>+</b> Less to maintain</li>
+        <li><b>−</b> Lose the ability to prove training is working</li>
+        <li><b>−</b> Same issues may be "rediscovered" later</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="opt rec" style="margin-bottom:16px">
+    <h4>Our recommendation – Option C: Hybrid <span class="tag">RECOMMENDED</span></h4>
+    <p style="font-size:14px;margin:4px 0 6px">Keep the full detailed weekly reports for the <b>most recent 13 weeks (one quarter)</b>, then automatically offload them – but first save a <b>small monthly summary</b> (top 5 problem worksteps, fail rate by tenure group, avg wait by station) permanently.</p>
+    <ul>
+      <li>Floor leads get a fast, uncluttered view of the current problem</li>
+      <li>Monthly summaries are tiny, so keeping them forever costs almost nothing</li>
+      <li>Still lets us answer “did our training reduce Connector-seating failures?” months later</li>
+      <li>Easy to start simple: launch with 13-week retention, add the monthly summary in phase 2</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Preview: how the archive could look</h3>
+    <div class="hint">Recent weeks are full reports; older months collapse into summaries.</div>
+    <div class="archive-row"><span>📄 Week of Nov 17 – Nov 23 <span class="pill new">Latest</span></span><a>Open</a></div>
+    <div class="archive-row"><span>📄 Week of Nov 10 – Nov 16</span><a>Open</a></div>
+    <div class="archive-row"><span>📄 Week of Nov 3 – Nov 9</span><a>Open</a></div>
+    <div class="archive-row"><span style="color:var(--muted)">… 10 more weekly reports (kept for 13 weeks)</span><span></span></div>
+    <div class="archive-row"><span>📊 October 2026 – Monthly summary</span><a>Open</a></div>
+    <div class="archive-row"><span>📊 September 2026 – Monthly summary</span><a>Open</a></div>
+    <div class="archive-row"><span>📊 August 2026 – Monthly summary</span><a>Open</a></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>Long-term trend example (only possible with monthly summaries kept)</h3>
+    <div class="hint">Connector seating fail rate for operators &lt; 3 months tenure, by month</div>
+    <svg class="trend" viewBox="0 0 400 160" id="failTrend"></svg>
+    <div class="legend">Training refresher introduced in <b>September</b> → rate drops from 24% to 14%.</div>
+  </div>
+</section>
+
+<!-- ===================== HOW ===================== -->
+<section class="tab" id="how">
+  <h2>How it works</h2>
+  <p class="lead">A simple, weekly pipeline – no live feed required.</p>
+  <div class="grid two">
+    <div class="card">
+      <h3>1. Data we use</h3>
+      <div class="hint">Existing CTMS columns only</div>
+      <ul style="font-size:14px;margin:0 0 0 18px;padding:0">
+        <li>Operator (and hire date / tenure group)</li>
+        <li>Station and workstep</li>
+        <li>Wait time</li>
+        <li>Pass / fail / abort result</li>
+      </ul>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:0">Not used: “common fix” data (not accessible to us).</p>
+    </div>
+    <div class="card">
+      <h3>2. What happens each week</h3>
+      <div class="hint">Automated</div>
+      <ol style="font-size:14px;margin:0 0 0 18px;padding:0">
+        <li>Pull last 7 days of records</li>
+        <li>Compare each operator/station to its normal rate</li>
+        <li>Flag anything well above normal (and ignore tiny sample sizes)</li>
+        <li>Publish the report on the CTMS site</li>
+        <li>Notify floor leads</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>3. Who benefits</h3>
+      <div class="hint">Value to the floor</div>
+      <ul style="font-size:14px;margin:0 0 0 18px;padding:0">
+        <li><b>Floor leads (Todd):</b> know who needs training and on which step – based on data, not guesswork</li>
+        <li><b>New operators:</b> get help sooner</li>
+        <li><b>Veteran operators:</b> spend less time fixing repeat mistakes</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>4. Known limits / open questions</h3>
+      <div class="hint">For team discussion</div>
+      <ul style="font-size:14px;margin:0 0 0 18px;padding:0">
+        <li>Without “fix” data, a person still has to supply the solution</li>
+        <li>Weekly cadence means up to a 7-day delay</li>
+        <li>What counts as “newer” – 90 days? Another cutoff?</li>
+        <li>Minimum number of runs before we flag someone?</li>
+        <li>Storage plan (see Report Storage tab)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>Mockup v0.1 · GBA 571 group project · Sample data only</footer>
+
+<script>
+// ---------- Sample data ----------
+const stations = [
+  {n:"ST-10 Prep",       fail:3.1, norm:3.0, wait:6.2,  waitN:6.0},
+  {n:"ST-20 Assembly",   fail:5.0, norm:4.6, wait:9.1,  waitN:9.0},
+  {n:"ST-30 Connectors", fail:11.8,norm:6.5, wait:10.4, waitN:10.0},
+  {n:"ST-40 Leak test",  fail:9.7, norm:5.5, wait:12.5, waitN:12.0},
+  {n:"ST-50 Firmware",   fail:7.2, norm:6.8, wait:19.0, waitN:9.0},
+  {n:"ST-60 Final insp.",fail:2.4, norm:2.5, wait:7.3,  waitN:7.0},
+];
+const operators = [
+  {n:"Marcus T.", t:"6 wks",  runs:310, f:22.0, peer:9.0, w:11.8, hard:"Connector seating"},
+  {n:"Priya S.",  t:"9 wks",  runs:342, f:17.0, peer:9.0, w:12.9, hard:"Leak test setup"},
+  {n:"Dana R.",   t:"4 mo",   runs:405, f:9.4,  peer:6.5, w:10.5, hard:"Firmware load"},
+  {n:"Luis A.",   t:"2 wks",  runs:140, f:12.1, peer:9.0, w:13.0, hard:"Label scan"},
+  {n:"Jordan K.", t:"3 yrs",  runs:620, f:6.1,  peer:4.0, w:10.1, hard:"Firmware load"},
+  {n:"Sam W.",    t:"6 yrs",  runs:655, f:3.5,  peer:4.0, w:9.8,  hard:"—"},
+  {n:"Aisha M.",  t:"1.5 yrs",runs:598, f:5.2,  peer:5.0, w:10.7, hard:"—"},
+  {n:"Chris P.",  t:"8 yrs",  runs:640, f:3.2,  peer:4.0, w:9.5,  hard:"—"},
+];
+const heat = [
+  ["Connector seating","ST-30",24,9,5],
+  ["Leak test setup","ST-40",19,8,4],
+  ["Label scan","ST-20",12,5,3],
+  ["Torque fastener","ST-20",10,5,4],
+  ["Firmware load","ST-50",9,9,8],
+  ["Final visual check","ST-60",4,3,2],
+];
+
+// ---------- Tabs ----------
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('section.tab').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById(b.dataset.tab).classList.add('active');
+  window.scrollTo(0,0);
+});
+
+// ---------- Bar charts ----------
+function bars(el, key, normKey, max, unit){
+  el.innerHTML = stations.map(s=>{
+    const v=s[key], n=s[normKey];
+    const bad = v > n*1.3;
+    return `<div class="bar-row"><div>${s.n}</div>
+      <div class="bar-track"><div class="bar" style="width:${v/max*100}%;background:${bad?'var(--bad)':'var(--brand)'}"></div>
+      <div class="baseline" style="left:${n/max*100}%"></div></div>
+      <div style="text-align:right;font-weight:${bad?700:400};color:${bad?'var(--bad)':'inherit'}">${v}${unit}</div></div>`;
+  }).join('');
+}
+bars(document.getElementById('stationFail'),'fail','norm',14,'%');
+bars(document.getElementById('stationWait'),'wait','waitN',22,' m');
+
+// ---------- Operators table ----------
+document.querySelector('#opTable tbody').innerHTML = operators.map(o=>{
+  const ratio=o.f/o.peer;
+  const status = ratio>1.5 ? '<span class="pill bad">Needs training</span>' : ratio>1.2 ? '<span class="pill warn">Watch</span>' : '<span class="pill good">On track</span>';
+  return `<tr><td><b>${o.n}</b></td><td>${o.t}</td><td class="num">${o.runs}</td><td class="num">${o.f}%</td><td class="num">${o.peer}%</td><td class="num">${o.w} m</td><td>${status}</td><td>${o.hard}</td></tr>`;
+}).join('');
+
+// ---------- Heat map ----------
+const color = v => v>=20?'#c0392b':v>=14?'#e0623f':v>=9?'#eb9a3a':v>=6?'#d9b94a':'#59a98a';
+document.querySelector('#heat tbody').innerHTML = heat.map(r=>{
+  const gap=r[2]-r[4];
+  const lab = gap>=10 ? '<span class="pill bad">Training opportunity</span>' : gap>=5 ? '<span class="pill warn">Some gap</span>' : '<span class="pill good">Little gap</span>';
+  const proc = (r[4]>=7) ? ' <span class="pill new">Process issue?</span>' : '';
+  return `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td>
+   <td class="cell" style="background:${color(r[2])}">${r[2]}%</td>
+   <td class="cell" style="background:${color(r[3])}">${r[3]}%</td>
+   <td class="cell" style="background:${color(r[4])}">${r[4]}%</td>
+   <td>${lab}${proc}</td></tr>`;
+}).join('');
+
+// ---------- Line charts ----------
+function line(id, labels, vals, max, color, unit){
+  const svg=document.getElementById(id), W=400,H=160,p=28;
+  const x=i=>p+i*(W-2*p)/(vals.length-1), y=v=>H-p-(v/max)*(H-2*p);
+  let s='';
+  for(let g=0;g<=4;g++){const gy=y(max*g/4);s+=`<line x1="${p}" x2="${W-p}" y1="${gy}" y2="${gy}" stroke="#e3e8ee"/><text x="${p-4}" y="${gy+3}" font-size="9" fill="#6b7a8c" text-anchor="end">${Math.round(max*g/4)}</text>`}
+  s+=`<polyline fill="none" stroke="${color}" stroke-width="2.5" points="${vals.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;
+  vals.forEach((v,i)=>{s+=`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${color}"/><text x="${x(i)}" y="${H-10}" font-size="9" fill="#6b7a8c" text-anchor="middle">${labels[i]}</text><text x="${x(i)}" y="${y(v)-8}" font-size="9" fill="#1c2733" text-anchor="middle">${v}${unit}</text>`});
+  svg.innerHTML=s;
+}
+line('waitTrend',['W1','W2','W3','W4','W5','W6','W7','W8'],[9,9,10,9,11,14,17,19],24,'#d64545','');
+line('failTrend',['Jun','Jul','Aug','Sep','Oct','Nov'],[23,25,24,19,15,14],30,'#1f5fbf','%');
+</script>
+</body>
+</html>
